@@ -1,9 +1,10 @@
 /* حارس الحقل: يحفظ التطبيق والنموذج على الهاتف حتى يشتغل بدون إنترنت.
  * إذا غيّرتِ أي ملف (النموذج، pests.json، الصور، الأصوات) ارفعي رقم VERSION حتى تتحدث الهواتف. */
-const VERSION = "haris-v1.0.0";
+const VERSION = "haris-v1.2.6";
 const CORE = [
   "./", "index.html", "app.js", "voice.js", "voice_clips.json", "pests.json", "crop_aware_app.json",
-  "manifest.webmanifest", "model_crop.onnx",
+  "manifest.webmanifest", "model_crop.onnx", "fonts.css", "crops_art.js",
+  "fonts/IBMPlexSansArabic-400-arabic.woff2", "fonts/IBMPlexSansArabic-400-latin.woff2", "fonts/IBMPlexSansArabic-500-arabic.woff2", "fonts/IBMPlexSansArabic-500-latin.woff2", "fonts/IBMPlexSansArabic-600-arabic.woff2", "fonts/IBMPlexSansArabic-600-latin.woff2", "fonts/IBMPlexSansArabic-700-arabic.woff2", "fonts/IBMPlexSansArabic-700-latin.woff2", "fonts/ReemKufi-600-arabic.woff2", "fonts/ReemKufi-600-latin.woff2",
   "ort/ort.wasm.min.js", "ort/ort-wasm-simd-threaded.wasm", "ort/ort-wasm-simd-threaded.mjs",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png",
 ];

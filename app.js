@@ -6,10 +6,10 @@
 "use strict";
 
 const CONFIG = {
-  VERSION: "1.0.0",
+  VERSION: "1.2.6",
   // ← املئي هذين السطرين قبل الجلسات
-  researcher: "اسم الباحثة",
-  university: "اسم الجامعة",
+  researcher: "م.م. مروة حديد",
+  university: "جامعة تكريت",
   study: "دراسة مجتمعية · محافظة صلاح الدين",
   BLUR_MIN: 12,         // أقل من هذا: نطلب إعادة التصوير (يمكن المتابعة)
   HIGH_CONF: 0.8,       // فوقها: «ثقة عالية»، وتحتها: «على الأغلب»
@@ -29,6 +29,7 @@ const CROPS = {
   onion: '<svg viewBox="0 0 48 48" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 16c-9 6-12 12-10 18 2 5 6 8 10 8s8-3 10-8c2-6-1-12-10-18z" stroke="#8E4E7A"/><path d="M24 16v8M20 42c-2-6-2-12 1-17M28 42c2-6 2-12-1-17" stroke="#8E4E7A"/><path d="M24 16c-1-4 0-8 2-10M24 16c2-3 5-5 8-5" stroke="#3F5A2A"/></svg>',
 };
 const CROP_ORDER = ["wheat", "corn", "potato", "tomato", "palm", "citrus", "alfalfa", "onion"];
+if (window.CROP_ART) Object.assign(CROPS, window.CROP_ART);   // أيقونات ملونة مرسومة
 
 const $ = id => document.getElementById(id);
 const S = {
@@ -51,6 +52,9 @@ function toast(msg, ms = 2600) {
 }
 function modal(html) { $("modal-card").innerHTML = html; $("modal").classList.add("on"); }
 function closeModal() { $("modal").classList.remove("on"); }
+// نسبة النموذج (احتمال softmax بين آفات المحصول) تظهر للباحثة فقط إذا شغّلت المفتاح بالإعدادات
+const pctLine = d => localStorage.getItem("show_pct") === "1"
+  ? `<span class="pct">نسبة النموذج: <bdi dir="ltr">${(d.confidence * 100).toFixed(1)}%</bdi> · للباحثة فقط</span>` : "";
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 /* ---------- التحميل ---------- */
@@ -291,7 +295,7 @@ function renderResult(d) {
   const P = S.pests.pests, reviewed = !!S.pests.reviewed;
   if (d.status === "unknown") {
     $("res-body").innerHTML = `
-      <div class="card verdict mt"><div class="qmark" aria-hidden="true">?</div><div class="t"><small>ما گدرت أعرفها</small><h1 style="font-size:26px">حشرة غير معروفة</h1></div></div>
+      <div class="card verdict mt"><div class="qmark" aria-hidden="true">?</div><div class="t"><small>ما گدرت أعرفها</small><h1 style="font-size:26px">حشرة غير معروفة</h1>${pctLine(d)}</div></div>
       <div class="card tip mt" style="color:var(--ink)"><svg viewBox="0 0 24 24" fill="none" stroke="#9A6A12" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
       <span>هاي الحشرة مو من آفات ${esc(S.app.crops[S.crop].ar)} اللي يعرفها التطبيق، أو الصورة مو واضحة. <b>لا ترش أي شي</b>، وراجع المرشد الزراعي وخذ وياك الصورة.</span></div>`;
     return;
@@ -304,7 +308,7 @@ function renderResult(d) {
   $("res-body").innerHTML = `
     <div class="card verdict mt">
       <img class="refimg" id="refimg" alt="صورة مرجعية">
-      <div class="t"><small>${d.status === "healthy" ? "النتيجة" : "الآفة المكتشفة"}</small><h1>${esc(p.ar)}</h1>${p.sci ? `<i>${esc(p.sci)}</i>` : ""}</div>
+      <div class="t"><small>${d.status === "healthy" ? "النتيجة" : "الآفة المكتشفة"}</small><h1>${esc(p.ar)}</h1>${p.sci ? `<i>${esc(p.sci)}</i>` : ""}${pctLine(d)}</div>
       ${level}
     </div>
     ${d.status === "healthy" ? `<div class="card mt"><ul class="dots">${p.natural.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : `
@@ -401,6 +405,8 @@ function bind() {
   $("in-part").oninput = e => { localStorage.setItem("participant", e.target.value.trim()); syncSession(); };
   $("sw-session").checked = localStorage.getItem("session_on") === "1";
   $("sw-session").onchange = e => { localStorage.setItem("session_on", e.target.checked ? "1" : "0"); syncSession(); };
+  $("sw-pct").checked = localStorage.getItem("show_pct") === "1";
+  $("sw-pct").onchange = e => { localStorage.setItem("show_pct", e.target.checked ? "1" : "0"); if (S.last) renderResult(S.last); };
   $("btn-export").onclick = exportLog;
   $("btn-clear").onclick = () => {
     modal(`<h2>مسح السجل؟</h2><p class="muted">صدّري السجل قبل المسح إذا تحتاجينه. ما يمكن التراجع.</p>
