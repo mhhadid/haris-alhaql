@@ -1,6 +1,6 @@
 /* حارس الحقل: يحفظ التطبيق والنموذج على الهاتف حتى يشتغل بدون إنترنت.
  * إذا غيّرتِ أي ملف (النموذج، pests.json، الصور، الأصوات) ارفعي رقم VERSION حتى تتحدث الهواتف. */
-const VERSION = "haris-v1.2.10";
+const VERSION = "haris-v1.2.11";
 const CORE = [
   "./", "index.html", "app.js", "voice.js", "voice_clips.json", "pests.json", "crop_aware_app.json",
   "manifest.webmanifest", "model_crop.onnx", "fonts.css", "crops_art.js",
