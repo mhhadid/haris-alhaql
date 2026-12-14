@@ -117,7 +117,7 @@ function renderCropRow() {
 function openCrop(ret) {
   S.cropReturn = ret; renderCrops();
   $("crop-back").hidden = !S.crop;
-  show("s-crop"); Voice.say("choose_crop");
+  show("s-crop");
 }
 
 /* ---------- معالجة الصورة ---------- */
@@ -250,7 +250,7 @@ async function onFile(file, fromCamera) {
   try {
     const bmp = await decode(file);
     const big = thumb(bmp, 640);
-    $("scan-img").src = big; show("s-scan"); Voice.say("analyzing");
+    $("scan-img").src = big; show("s-scan");
     const t0 = performance.now();
     const { tensor, sharpness } = prepare(bmp);
     if (sharpness < CONFIG.BLUR_MIN) {
@@ -274,7 +274,7 @@ async function onFile(file, fromCamera) {
     saveEntry(entry, thumb(bmp, 96));
     if (sessionOn) $("in-card").value = "";
     S.last = { ...d, img: big };
-    renderResult(S.last); show("s-result"); speakResult(S.last);
+    renderResult(S.last); show("s-result");
   } catch (e) {
     console.error(e); show("s-home"); toast("صار خطأ بقراءة الصورة. جرّب صورة ثانية.");
   } finally { S.busy = false; }
@@ -283,7 +283,6 @@ function askBlurry() {
   return new Promise(res => {
     modal(`<h2>الصورة مو واضحة</h2><p class="muted">صوّر مرة لخ، وقرّب الكاميرا شوية، وخلّي الضوء زين.</p>
       <button class="big b-green" id="m-retake">صوّر مرة لخ</button><button class="big b-plain" id="m-go">كمّل بنفس الصورة</button>`);
-    Voice.say("retake");
     $("m-retake").onclick = () => { closeModal(); res(false); };
     $("m-go").onclick = () => { closeModal(); res(true); };
   });
@@ -387,7 +386,7 @@ function bind() {
   $("cropgrid").onclick = e => {
     const b = e.target.closest(".cropbtn"); if (!b) return;
     S.crop = b.dataset.crop; localStorage.setItem("crop", S.crop);
-    Voice.say("crop_" + S.crop); renderCropRow(); show(S.cropReturn);
+    renderCropRow(); show(S.cropReturn);
   };
   $("crop-back").onclick = () => show(S.cropReturn);
   $("btn-camera").onclick = () => $("in-camera").click();
@@ -396,8 +395,8 @@ function bind() {
   $("in-gallery").onchange = e => { onFile(e.target.files[0], false); e.target.value = ""; };
   $("res-back").onclick = () => { Voice.stop(); show("s-home"); };
   $("btn-again").onclick = () => { Voice.stop(); show("s-home"); };
-  $("res-spk").onclick = () => S.last && speakResult(S.last);
-  document.querySelectorAll(".spk[data-say]").forEach(b => (b.onclick = () => Voice.say(b.dataset.say)));
+  $("res-spk").onclick = () => { if (Voice.speaking) return Voice.stop(); S.last && speakResult(S.last); };
+  document.querySelectorAll(".spk[data-say]").forEach(b => (b.onclick = () => Voice.speaking ? Voice.stop() : Voice.say(b.dataset.say)));
   document.querySelectorAll("#nav button").forEach(b => (b.onclick = () => { Voice.stop(); b.dataset.go === "s-home" ? openCrop("s-home") : show(b.dataset.go); }));
   $("sw-voice").checked = Voice.enabled !== false && localStorage.getItem("voice_on") !== "0";
   $("sw-voice").onchange = e => Voice.setEnabled(e.target.checked);
