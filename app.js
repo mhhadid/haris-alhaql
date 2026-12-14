@@ -6,7 +6,7 @@
 "use strict";
 
 const CONFIG = {
-  VERSION: "1.2.6",
+  VERSION: "1.2.7",
   // ← املئي هذين السطرين قبل الجلسات
   researcher: "م.م. مروة حديد",
   university: "جامعة تكريت",
@@ -381,8 +381,7 @@ async function exportLog() {
 function bind() {
   $("btn-start").onclick = () => {
     Voice.unlock();
-    if (S.crop && S.app.crops[S.crop]) { renderCropRow(); show("s-home"); Voice.say("take_photo"); }
-    else openCrop("s-home");
+    openCrop("s-home");
   };
   $("cropgrid").onclick = e => {
     const b = e.target.closest(".cropbtn"); if (!b) return;
