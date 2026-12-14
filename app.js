@@ -6,7 +6,7 @@
 "use strict";
 
 const CONFIG = {
-  VERSION: "1.2.8",
+  VERSION: "1.2.9",
   // ← املئي هذين السطرين قبل الجلسات
   researcher: "م.م. مروة حسن حديد",
   university: "كلية علوم الحاسوب والرياضيات/جامعة تكريت",
@@ -314,20 +314,21 @@ function renderResult(d) {
     ${d.status === "healthy" ? `<div class="card mt"><ul class="dots">${p.natural.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : `
     <div class="card mt">
       <div class="head"><b>طريقة التعامل</b>${draft}</div>
-      <div class="tabs" role="tablist"><button class="on" data-tab="nat" role="tab">طرق طبيعية</button><button data-tab="chem" role="tab">علاج كيميائي</button></div>
+      ${p.signs && p.signs.length ? `<p class="sm" style="margin:0 0 4px"><b>علامات الإصابة</b></p><ul class="dots">${p.signs.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+      <div class="tabs" role="tablist" style="grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr"><button class="on" data-tab="nat" role="tab">طرق طبيعية</button>${p.prevent && p.prevent.length ? `<button data-tab="prev" role="tab">الوقاية</button>` : ""}<button data-tab="chem" role="tab">علاج كيميائي</button></div>
       <div id="tab-nat"><ul class="dots">${p.natural.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
-      <div id="tab-chem" hidden><p class="muted sm" style="margin:0 0 4px">المادة الفعالة فقط. الاسم التجاري والجرعة من المرشد الزراعي.</p>
+      <div id="tab-prev" hidden><ul class="dots">${(p.prevent || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+      <div id="tab-chem" hidden><p class="muted sm" style="margin:0 0 4px">المادة الفعالة فقط.</p>
         <ul class="dots">${p.chemical.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
-        <div class="warnbox">لا تستخدم أي مبيد قبل مراجعة المرشد الزراعي. التزم بالجرعة وفترة الأمان قبل الحصاد المكتوبة على عبوة المنتج المسجل.</div></div>
+        <div class="warnbox">الجرعة والاسم التجاري من المرشد الزراعي قبل أي رش، والتزم بفترة الأمان قبل الحصاد المكتوبة على العبوة.</div></div>
       ${report}
-      <p class="muted sm" style="margin:12px 0 0">يجب مراجعة المرشد الزراعي قبل استخدام أي مبيد.</p>
     </div>`}`;
   const ref = $("refimg");
   ref.onload = () => (ref.style.display = "block"); ref.onerror = () => ref.remove();
   ref.src = `images/pests/${d.pest}.jpg`;
   document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
     document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
-    $("tab-nat").hidden = b.dataset.tab !== "nat"; $("tab-chem").hidden = b.dataset.tab !== "chem";
+    $("tab-nat").hidden = b.dataset.tab !== "nat"; $("tab-prev").hidden = b.dataset.tab !== "prev"; $("tab-chem").hidden = b.dataset.tab !== "chem";
   });
 }
 function speakResult(d) {
@@ -397,7 +398,7 @@ function bind() {
   $("btn-again").onclick = () => { Voice.stop(); show("s-home"); };
   $("res-spk").onclick = () => S.last && speakResult(S.last);
   document.querySelectorAll(".spk[data-say]").forEach(b => (b.onclick = () => Voice.say(b.dataset.say)));
-  document.querySelectorAll("#nav button").forEach(b => (b.onclick = () => { Voice.stop(); show(b.dataset.go); }));
+  document.querySelectorAll("#nav button").forEach(b => (b.onclick = () => { Voice.stop(); b.dataset.go === "s-home" ? openCrop("s-home") : show(b.dataset.go); }));
   $("sw-voice").checked = Voice.enabled !== false && localStorage.getItem("voice_on") !== "0";
   $("sw-voice").onchange = e => Voice.setEnabled(e.target.checked);
   $("in-part").value = localStorage.getItem("participant") || "";
