@@ -1,6 +1,6 @@
 /* حارس الحقل: يحفظ التطبيق والنموذج على الهاتف حتى يشتغل بدون إنترنت.
  * إذا غيّرتِ أي ملف (النموذج، pests.json، الصور، الأصوات) ارفعي رقم VERSION حتى تتحدث الهواتف. */
-const VERSION = "haris-v1.2.7";
+const VERSION = "haris-v1.2.8";
 const CORE = [
   "./", "index.html", "app.js", "voice.js", "voice_clips.json", "pests.json", "crop_aware_app.json",
   "manifest.webmanifest", "model_crop.onnx", "fonts.css", "crops_art.js",
@@ -11,7 +11,7 @@ const CORE = [
 self.addEventListener("install", e => {
   e.waitUntil((async () => {
     const c = await caches.open(VERSION);
-    await c.addAll(CORE);
+        await c.addAll(CORE.map(u => new Request(u, { cache: "reload" })));
     // ملفات اختيارية (صور مرجعية وأصوات): إذا ما موجودة ما يفشل التثبيت
     try {
       const clips = await (await fetch("voice_clips.json")).json();
