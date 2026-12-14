@@ -54,6 +54,7 @@
   }
 
   function setSpeaking(on) {
+    state.speaking = !!on;
     if (typeof state.onSpeaking === "function") { try { state.onSpeaking(on); } catch (_) {} }
   }
 
@@ -156,6 +157,8 @@
     sequence,
     stop,
     replay() { return sequence(state.last); },
+    /** هل يحجي هسة؟ (لزر السماعة: ضغطة توقف وضغطة تشغّل) */
+    get speaking() { return !!state.speaking || ("speechSynthesis" in window && speechSynthesis.speaking); },
 
     /** نطق نتيجة التشخيص كاملة.
      *  status: "known" | "unknown" | "healthy" | "retake"
