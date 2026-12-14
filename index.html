@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3F5A2A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="حارس الحقل">
+<title>حارس الحقل</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+@font-face{font-family:"App";src:local("IBM Plex Sans Arabic"),local("Noto Sans Arabic"),local("Geeza Pro"),local("Segoe UI")}
+:root{--g:#3F5A2A;--gd:#2C4220;--gold:#E9B44C;--bg:#F4EDE1;--card:#fff;--line:#E2D7C3;--ink:#1F2418;--muted:#4F4E41;--soft:#E3EAD3;--warn:#FBF1DC;--warnink:#6B4A0E;--red:#9B2C1F}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:17px/1.6 "App",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.screen{display:none;min-height:100%;padding:calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 110px);max-width:520px;margin:0 auto}
+.screen.on{display:block}
+.screen.nonav{padding-bottom:calc(env(safe-area-inset-bottom) + 28px)}
+h1,h2{margin:0;line-height:1.3}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.top h2{font-size:21px;flex:1}
+.iconbtn{width:46px;height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;flex:none}
+.iconbtn svg{width:22px;height:22px}
+.iconbtn.speaking{border-color:var(--gold);box-shadow:0 0 0 3px #E9B44C55}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:46px;height:46px;border-radius:14px;background:var(--g);display:grid;place-items:center;flex:none}
+.brand b{font-size:22px;color:var(--gd);display:block;line-height:1.1}
+.brand small{color:var(--muted);font-size:13px}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--soft);color:var(--gd);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 18px}
+.big{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;border-radius:18px;border:0;font-size:18px;font-weight:700}
+.big svg{width:24px;height:24px}
+.b-gold{background:var(--gold);color:#1F2418}
+.b-green{background:var(--g);color:#fff}
+.b-line{background:transparent;border:1.5px solid #8FA673;color:#fff}
+.b-plain{background:var(--card);border:1.5px solid var(--line);color:var(--ink)}
+.b-danger{background:var(--card);border:1.5px solid #E7B8AF;color:var(--red)}
+.big:disabled{opacity:.55}
+.muted{color:var(--muted)}
+.sm{font-size:14px}
+/* splash */
+#s-splash{background:var(--g);color:#F4EDE1;text-align:center;padding-top:calc(env(safe-area-inset-top) + 70px)}
+#s-splash h1{font-size:40px;margin-top:20px}
+.feat{display:flex;justify-content:center;gap:22px;margin:34px 0 26px}
+.feat div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:#D9E2C7}
+.feat span{width:48px;height:48px;border-radius:50%;background:#4B6833;display:grid;place-items:center}
+.bar{height:8px;border-radius:9px;background:#56743D;overflow:hidden;margin:6px 0 8px}
+.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+#loadmsg{font-size:14px;color:#D9E2C7;min-height:22px}
+.credit{margin-top:26px;font-size:13px;color:#C9D4B6;line-height:1.7}
+/* crop */
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cropbtn{height:116px;border-radius:20px;background:var(--card);border:1.5px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:17px;font-weight:700}
+.cropbtn svg{width:46px;height:46px}
+.cropbtn.sel{border-color:var(--g);box-shadow:0 0 0 3px #3F5A2A33;background:#F7FAF2}
+/* home */
+.hero{background:var(--g);color:#F4EDE1;border-radius:26px;padding:24px 20px;margin-top:16px}
+.hero h1{font-size:25px}
+.hero p{margin:6px 0 18px;color:#D9E2C7;font-size:15px}
+.hero .big+.big{margin-top:12px}
+.croprow{display:flex;align-items:center;gap:12px;margin-top:14px}
+.croprow svg{width:36px;height:36px;flex:none}
+.croprow b{flex:1;font-size:18px}
+.chip{border:0;background:var(--soft);color:var(--gd);border-radius:999px;padding:8px 16px;font-weight:700;font-size:14px}
+.tip{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:14px;color:var(--muted)}
+.tip svg{flex:none;width:20px;height:20px;margin-top:3px}
+.session{margin-top:14px;border-color:#E9B44C}
+.session label{font-weight:700;font-size:15px}
+.session input{width:100%;margin-top:8px;height:52px;border-radius:14px;border:1.5px solid var(--line);padding:0 14px;font-size:20px;background:#FFFDF8;direction:ltr;text-align:center}
+/* scan */
+#s-scan{background:var(--g);color:#F4EDE1;text-align:center;padding-top:calc(env(safe-area-inset-top) + 90px)}
+.scanbox{position:relative;width:min(78vw,300px);aspect-ratio:1;margin:0 auto;border-radius:24px;overflow:hidden;background:#2C4220}
+.scanbox img{width:100%;height:100%;object-fit:cover;display:block}
+.scanbox .line{position:absolute;left:0;right:0;height:3px;background:var(--gold);box-shadow:0 0 18px var(--gold);top:0;animation:sweep 1.6s ease-in-out infinite alternate}
+@keyframes sweep{to{top:calc(100% - 3px)}}
+@media (prefers-reduced-motion:reduce){.scanbox .line{animation:none;top:50%}}
+.corner{position:absolute;width:30px;height:30px;border:4px solid var(--gold)}
+.c1{top:10px;right:10px;border-left:0;border-bottom:0;border-radius:0 10px 0 0}.c2{top:10px;left:10px;border-right:0;border-bottom:0;border-radius:10px 0 0 0}
+.c3{bottom:10px;right:10px;border-left:0;border-top:0;border-radius:0 0 10px 0}.c4{bottom:10px;left:10px;border-right:0;border-top:0;border-radius:0 0 0 10px}
+#scanmsg{margin-top:22px;font-size:19px}
+/* result */
+.photo{position:relative;border-radius:22px;overflow:hidden;background:#5E7A40;aspect-ratio:16/10}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.photo .tag{position:absolute;top:10px;right:10px;background:#1F2418B8;color:#fff;font-size:12px;border-radius:999px;padding:4px 12px}
+.verdict{display:flex;align-items:center;gap:14px;margin-top:12px}
+.verdict .t{flex:1}
+.verdict small{color:var(--muted);font-size:13px}
+.verdict h1{font-size:30px;color:var(--gd)}
+.verdict i{font-style:italic;color:var(--muted);font-size:13px;direction:ltr;display:block;text-align:right}
+.level{flex:none;border-radius:14px;padding:8px 12px;font-weight:700;font-size:14px;text-align:center;min-width:92px}
+.lv-high{background:var(--soft);color:var(--gd)}
+.lv-mid{background:var(--warn);color:var(--warnink)}
+.refimg{width:76px;height:76px;border-radius:16px;object-fit:cover;flex:none;border:1px solid var(--line);display:none}
+.qmark{width:64px;height:64px;border-radius:50%;background:#7A7A6E;color:#fff;display:grid;place-items:center;font-size:34px;font-weight:700;flex:none}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#F4EDE1;border-radius:14px;padding:5px;margin:12px 0}
+.tabs button{border:0;border-radius:11px;padding:10px;background:transparent;font-weight:700;font-size:15px;color:var(--muted)}
+.tabs button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0001}
+.head{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.head b{font-size:17px}
+.draft{font-size:11px;background:var(--warn);color:var(--warnink);border-radius:999px;padding:3px 9px;font-weight:600}
+ul.dots{margin:0;padding:0;list-style:none}
+ul.dots li{position:relative;padding-right:18px;margin:7px 0;font-size:15px;line-height:1.6}
+ul.dots li::before{content:"";position:absolute;right:2px;top:10px;width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.warnbox{margin-top:12px;background:var(--warn);color:var(--warnink);border-radius:14px;padding:12px 14px;font-weight:700;font-size:14px;line-height:1.7}
+.report{margin-top:12px;background:#FBE9E5;color:#7A2418;border-radius:14px;padding:12px 14px;font-weight:700;font-size:14px}
+.mt{margin-top:12px}
+/* history */
+.hitem{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:10px}
+.hitem img{width:54px;height:54px;border-radius:14px;object-fit:cover;flex:none;background:var(--soft)}
+.hitem .t{flex:1;min-width:0}
+.hitem b{display:flex;align-items:center;gap:6px;font-size:16px}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.empty{text-align:center;color:var(--muted);margin-top:60px}
+/* settings */
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.switch{position:relative;width:58px;height:34px;flex:none}
+.switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer}
+.switch span{position:absolute;inset:0;border-radius:99px;background:#CFC6B4;transition:.2s;pointer-events:none}
+.switch span::after{content:"";position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:.2s}
+.switch input:checked+span{background:var(--g)}
+.switch input:checked+span::after{right:28px}
+.field{width:100%;height:50px;border-radius:14px;border:1.5px solid var(--line);padding:0 14px;background:#FFFDF8;margin-top:8px}
+/* nav */
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:none;justify-content:space-around;padding:8px 0 calc(env(safe-area-inset-bottom) + 8px);z-index:5}
+nav.on{display:flex}
+nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:#6A695A;min-width:72px;min-height:48px}
+nav button.on{color:var(--gd);font-weight:700}
+nav svg{width:24px;height:24px}
+.toast{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 96px);left:50%;transform:translateX(-50%);background:#1F2418;color:#fff;padding:10px 18px;border-radius:14px;font-size:14px;display:none;z-index:9;max-width:90vw;text-align:center}
+.modal{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;justify-content:center;z-index:8;padding:16px}
+.modal.on{display:flex}
+.modal .card{width:100%;max-width:480px;padding:22px}
+.modal h2{font-size:20px;margin-bottom:6px}
+.modal .big{margin-top:12px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+</style>
+</head>
+<body>
+
+<!-- 1) البداية -->
+<section class="screen nonav on" id="s-splash">
+  <div class="logo" style="width:96px;height:96px;border-radius:28px;margin:0 auto;background:#2C4220">
+    <svg width="64" height="64" viewBox="0 0 150 150" aria-hidden="true"><g stroke="#E9B44C" stroke-width="7" fill="none" stroke-linecap="round"><path d="M14 44V14h30M106 14h30v30M136 106v30h-30M44 136H14v-30"/></g><g fill="none" stroke="#F4EDE1" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"><path d="M75 122C50 111 38 92 38 68c0-16 8-30 16-38 5 16 13 22 21 22s16-6 21-22c8 8 16 22 16 38 0 24-12 43-37 54z"/><path d="M75 122V70M75 94 60 84M75 82l15-10"/></g></svg>
+  </div>
+  <h1>حارس الحقل</h1>
+  <p style="margin:4px 0 0;color:#D9E2C7">كشف آفات المحاصيل بالصورة</p>
+  <div class="feat">
+    <div><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F4EDE1" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>صورة وحدة</div>
+    <div><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F4EDE1" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.6a10 10 0 0 1 14 0M8.5 16.2a5 5 0 0 1 7 0"/><path d="M3 3l18 18"/></svg></span>بدون إنترنت</div>
+    <div><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F4EDE1" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg></span>يحجي وياك</div>
+  </div>
+  <div class="bar" aria-hidden="true"><i id="loadbar"></i></div>
+  <div id="loadmsg" role="status">جاري التحميل…</div>
+  <button class="big b-gold" id="btn-start" style="margin-top:14px" disabled>ابدأ</button>
+  <div class="credit" id="credit"></div>
+</section>
+
+<!-- 2) اختيار المحصول -->
+<section class="screen nonav" id="s-crop">
+  <div class="top">
+    <button class="iconbtn" id="crop-back" aria-label="رجوع" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+    <h2>شنو زرعك؟</h2>
+    <button class="iconbtn spk" data-say="choose_crop" aria-label="اسمع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg></button>
+  </div>
+  <p class="muted sm" style="margin:-6px 0 14px">اختار الزرع مالتك، حتى نقارن التطبيق بس بآفاته.</p>
+  <div class="grid2" id="cropgrid"></div>
+</section>
+
+<!-- 3) الرئيسية -->
+<section class="screen" id="s-home">
+  <div class="row">
+    <div class="brand"><div class="logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F4EDE1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c-4.5-2-7-5.5-7-10 0-3 1.5-5.5 3-7 1 3 2.5 4 4 4s3-1 4-4c1.5 1.5 3 4 3 7 0 4.5-2.5 8-7 10z"/><path d="M12 21V11M12 15l-3-2M12 13l3-2"/></svg></div><div><b>حارس الحقل</b><small>كشف آفات المحاصيل بالصورة</small></div></div>
+    <span class="pill">✓ بدون إنترنت</span>
+  </div>
+  <div class="hero">
+    <h1>شنو الحشرة اللي على زرعك؟</h1>
+    <p>صوّر الورقة أو الحشرة عن قرب، ونخبرك باسم الآفة وطريقة التعامل معها.</p>
+    <button class="big b-gold" id="btn-camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>صوّر الآفة</button>
+    <button class="big b-line" id="btn-gallery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>اختر صورة من المعرض</button>
+    <input type="file" id="in-camera" accept="image/*" capture="environment" hidden>
+    <input type="file" id="in-gallery" accept="image/*" hidden>
+  </div>
+  <div class="card session" id="session-box" hidden>
+    <label for="in-card">رقم البطاقة <span class="muted sm" id="part-label"></span></label>
+    <input id="in-card" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="مثلًا 12">
+  </div>
+  <h2 style="font-size:16px;margin:18px 0 0">زرعك</h2>
+  <div class="card croprow" id="croprow"></div>
+  <div class="card tip">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#9A6A12" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+    <span>للحصول على أدق نتيجة: صوّر بضوء النهار، وقرّب الكاميرا حتى تملأ الحشرة الصورة.</span>
+  </div>
+</section>
+
+<!-- 4) الفحص -->
+<section class="screen nonav" id="s-scan">
+  <div class="scanbox"><img id="scan-img" alt=""><div class="line"></div><i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i></div>
+  <div id="scanmsg" role="status">لحظة، دا أشوف الصورة…</div>
+</section>
+
+<!-- 5) النتيجة -->
+<section class="screen" id="s-result">
+  <div class="top">
+    <button class="iconbtn" id="res-back" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+    <h2>نتيجة الفحص</h2>
+    <button class="iconbtn spk" id="res-spk" aria-label="اسمع النتيجة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg></button>
+  </div>
+  <div class="photo"><img id="res-img" alt="صورتك"><span class="tag">صورتك</span></div>
+  <div id="res-body"></div>
+  <button class="big b-green mt" id="btn-again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>فحص صورة جديدة</button>
+</section>
+
+<!-- 6) السجل -->
+<section class="screen" id="s-history">
+  <div class="top"><h2>السجل</h2><span class="muted sm">محفوظ على هاتفك فقط</span></div>
+  <div id="hist"></div>
+</section>
+
+<!-- 7) الإعدادات -->
+<section class="screen" id="s-settings">
+  <div class="top"><h2>الإعدادات</h2></div>
+  <div class="card row">
+    <b>الصوت</b>
+    <label class="switch"><input type="checkbox" id="sw-voice" aria-label="الصوت"><span></span></label>
+  </div>
+  <div class="card mt">
+    <b style="font-size:17px">للباحثة (جلسات التقييم)</b>
+    <div class="mt"><label for="in-part"><b class="sm">رمز المشارك</b></label>
+    <input class="field" id="in-part" placeholder="مثلًا F07" autocomplete="off" dir="ltr">
+    <p class="muted sm" style="margin:6px 0 0">يُحفظ مع كل فحص في السجل. لا تكتبي اسم المزارع.</p></div>
+    <div class="row mt"><b class="sm">وضع الجلسة: خانة «رقم البطاقة» قبل كل فحص</b>
+    <label class="switch"><input type="checkbox" id="sw-session" aria-label="وضع الجلسة"><span></span></label></div>
+    <button class="big b-plain mt" id="btn-export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>تصدير السجل (CSV)</button>
+    <button class="big b-danger mt" id="btn-clear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>مسح السجل</button>
+  </div>
+  <div class="card mt sm muted" id="about"></div>
+</section>
+
+<nav id="nav">
+  <button data-go="s-home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9H3z"/></svg>الرئيسية</button>
+  <button data-go="s-history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>السجل</button>
+  <button data-go="s-settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg>الإعدادات</button>
+</nav>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="card" id="modal-card"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="ort/ort.wasm.min.js"></script>
+<script src="voice.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

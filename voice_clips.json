@@ -1,0 +1,71 @@
+{
+  "_note": "نص كل مقطع صوتي باللهجة العراقية. اسم الملف = المفتاح + .mp3 داخل مجلد audio. النص نفسه يُستخدم كبديل بالقراءة الآلية إذا لم يوجد الملف. مقاطع العلاج (advice_*) تُكتب من دليل العلاج بعد موافقة المهندس الزراعي.",
+  "groups": {
+    "ui": {
+      "title": "تعليمات الشاشات",
+      "clips": {
+        "welcome":        "هلا بيك. هذا حارس الحقل، يساعدك تعرف الحشرة اللي بزرعك.",
+        "choose_crop":    "اختار شنو زارع. اضغط على صورة الزرع مالتك.",
+        "take_photo":     "صوّر الحشرة من قريب، وخلّي الضوء زين، والحشرة بنص الصورة.",
+        "analyzing":      "لحظة، دا أشوف الصورة.",
+        "retake":         "الصورة مو واضحة. صوّر مرة لخ، وقرّب الكاميرا شوية.",
+        "replay_hint":    "إذا تريد تسمع مرة ثانية، اضغط على السماعة.",
+        "new_photo":      "حتى تصوّر حشرة ثانية، اضغط على الكاميرا."
+      }
+    },
+    "crops": {
+      "title": "أسماء المحاصيل",
+      "clips": {
+        "crop_wheat":   "الحنطة",
+        "crop_corn":    "الذرة",
+        "crop_potato":  "البتيته",
+        "crop_tomato":  "الطماطة",
+        "crop_palm":    "النخل",
+        "crop_citrus":  "الحمضيات، البرتقال والليمون",
+        "crop_alfalfa": "الجت",
+        "crop_onion":   "البصل"
+      }
+    },
+    "results": {
+      "title": "النتيجة",
+      "clips": {
+        "result_intro_high": "هاي الحشرة اسمها",
+        "result_intro_mid":  "هاي الحشرة على الأغلب",
+        "result_unknown":    "ما گدرت أعرف هاي الحشرة. لا ترش أي شي، وراجع المرشد الزراعي.",
+        "result_healthy":    "السعفة تبين سليمة، ما بيها دوباس.",
+        "result_closing":    "قبل لا تستخدم أي مبيد، لازم تراجع المرشد الزراعي."
+      }
+    },
+    "pests": {
+      "title": "أسماء الآفات",
+      "clips": {
+        "pest_aphid":                 "المن",
+        "pest_thrips":                "التربس",
+        "pest_whitefly":              "الذبابة البيضة",
+        "pest_red_spider_mite":       "العنكبوت الأحمر",
+        "pest_cutworm":               "الدودة القارضة",
+        "pest_beet_armyworm":         "دودة الشوندر",
+        "pest_locust":                "الجراد",
+        "pest_grain_bug":             "بق الحبوب، قريب من السونة",
+        "pest_wheat_stem_sawfly":     "ذبابة ساق الحنطة",
+        "pest_corn_borer":            "حفار ساق الذرة",
+        "pest_tomato_fruitworm":      "دودة ثمار الطماطة",
+        "pest_citrus_leafminer":      "حافرة أوراق الحمضيات",
+        "pest_cottony_cushion_scale": "البق الدقيقي الأسترالي",
+        "pest_alfalfa_weevil":        "سوسة الجت",
+        "pest_red_palm_weevil":       "سوسة النخيل الحمرة",
+        "pest_dubas":                 "الدوباس"
+      }
+    },
+    "advice": {
+      "title": "طريقة التعامل (من دليل العلاج بعد مراجعة المهندس، جملتين أو ثلاث فقط لكل آفة)",
+      "clips": {
+        "advice_aphid": "", "advice_thrips": "", "advice_whitefly": "", "advice_red_spider_mite": "",
+        "advice_cutworm": "", "advice_beet_armyworm": "", "advice_locust": "", "advice_grain_bug": "",
+        "advice_wheat_stem_sawfly": "", "advice_corn_borer": "", "advice_tomato_fruitworm": "",
+        "advice_citrus_leafminer": "", "advice_cottony_cushion_scale": "", "advice_alfalfa_weevil": "",
+        "advice_red_palm_weevil": "", "advice_dubas": ""
+      }
+    }
+  }
+}
