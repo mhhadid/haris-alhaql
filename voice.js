@@ -85,9 +85,9 @@
     return new Promise(resolve => {
       if (!text || !("speechSynthesis" in window) || myToken !== state.token) return resolve();
       state.arVoice = state.arVoice || pickArabicVoice();
-      if (!state.arVoice) return resolve();         // لا يوجد صوت عربي في الهاتف
       const u = new SpeechSynthesisUtterance(text);
-      u.voice = state.arVoice; u.lang = state.arVoice.lang; u.rate = 0.85;
+      if (state.arVoice) { u.voice = state.arVoice; u.lang = state.arVoice.lang; } else u.lang = "ar-SA";
+      u.rate = 0.85;
       u.onend = u.onerror = () => resolve();
       speechSynthesis.speak(u);
     });
@@ -102,7 +102,7 @@
     try {
       for (const id of ids) {
         if (myToken !== state.token) return;
-        const ok = await playFile(id, myToken);
+        const ok = state.ttsOnly ? false : await playFile(id, myToken);
         if (!ok) await speakText(state.clips[id], myToken);
       }
     } finally {
@@ -134,6 +134,9 @@
       if ("speechSynthesis" in window) {
         speechSynthesis.onvoiceschanged = () => { state.arVoice = pickArabicVoice(); };
       }
+      // إذا ماكو مقاطع مسجلة بمجلد audio نستخدم قراءة الهاتف مباشرة (الآيفون يمنعها إذا جات بعد محاولة ملف فاشلة)
+      try { const r = await fetch(state.base + "welcome" + state.ext, { method: "HEAD" }); state.ttsOnly = !r.ok; }
+      catch (_) { state.ttsOnly = true; }
     },
 
     /** يُستدعى داخل أول لمسة من المزارع. الآيفون يمنع الصوت قبل أي لمسة. */
@@ -143,7 +146,10 @@
       state.audio.src = silentWav();
       const p = state.audio.play();
       if (p && p.catch) p.catch(() => {});
-      if ("speechSynthesis" in window) speechSynthesis.getVoices();
+      if ("speechSynthesis" in window) {
+        speechSynthesis.getVoices();
+        const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u);   // فتح القراءة الآلية بالآيفون
+      }
     },
 
     say(id) { return sequence([id]); },
