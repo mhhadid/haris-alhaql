@@ -359,7 +359,7 @@ nav svg{width:48px;height:28px}
   <p class="muted sm lead">اختار: حشرة على الزرع، لو مرض على الورق.</p>
   <div class="grid2" id="kindgrid">
     <button class="cropbtn" data-kind="pest"><svg viewBox="0 0 24 24" fill="none" stroke="#3F5A2A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="14" rx="4" ry="5.5"/><circle cx="12" cy="7" r="2.2"/><path d="M8 11l-4-2M16 11l4-2M8 15H4M16 15h4M8.5 18.5L5 21M15.5 18.5L19 21M11 5l-2-2M13 5l2-2"/></svg><span>آفة (حشرة)</span></button>
-    <button class="cropbtn" data-kind="disease"><svg viewBox="0 0 24 24" fill="none" stroke="#C4952F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19C5 10 11 4 20 4c0 9-6 15-15 15z"/><path d="M5 19l8-8"/><circle cx="14" cy="9" r="1"/><circle cx="10.5" cy="13" r="1"/><circle cx="15" cy="12.5" r=".8"/></svg><span>مرض (على الورق)<small class="muted sm" style="display:block">قريبًا</small></span></button>
+    <button class="cropbtn" data-kind="disease"><svg viewBox="0 0 24 24" fill="none" stroke="#C4952F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19C5 10 11 4 20 4c0 9-6 15-15 15z"/><path d="M5 19l8-8"/><circle cx="14" cy="9" r="1"/><circle cx="10.5" cy="13" r="1"/><circle cx="15" cy="12.5" r=".8"/></svg><span>مرض (على الورق)<small class="muted sm" id="kind-dnote" style="display:none"></small></span></button>
   </div>
 </section>
 
@@ -370,10 +370,10 @@ nav svg{width:48px;height:28px}
     <span class="pill">✓ بدون إنترنت</span>
   </div>
   <div class="hero">
-    <h1>شنو الحشرة اللي على زرعك؟</h1>
-    <p>صوّر الورقة أو الحشرة عن قرب، ونخبرك باسم الآفة وطريقة التعامل معها.</p>
+    <h1 id="home-title">شنو الحشرة اللي على زرعك؟</h1>
+    <p id="home-desc">صوّر الورقة أو الحشرة عن قرب، ونخبرك باسم الآفة وطريقة التعامل معها.</p>
     <div class="notice" role="note"><b>تنبيه:</b> لازم تكون الصورة واضحة، سواء صوّرتها هسة أو اخترتها من المعرض. الصورة المضبّبة أو البعيدة أو المظلمة ما يتعرف عليها التطبيق.</div>
-    <button class="big b-green" id="btn-camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>صوّر الآفة</button>
+    <button class="big b-green" id="btn-camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="cam-label">صوّر الآفة</span></button>
     <button class="big b-line" id="btn-gallery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>اختر صورة من المعرض</button>
     <input type="file" id="in-camera" accept="image/*" capture="environment" hidden>
     <input type="file" id="in-gallery" accept="image/*" hidden>
@@ -386,7 +386,7 @@ nav svg{width:48px;height:28px}
   <div class="card croprow" id="croprow"></div>
   <div class="card tip">
     <svg viewBox="0 0 24 24" fill="none" stroke="#C4952F" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
-    <span>للحصول على أدق نتيجة: صوّر بضوء النهار، وقرّب الكاميرا حتى تملأ الحشرة الصورة.</span>
+    <span id="home-tip">للحصول على أدق نتيجة: صوّر بضوء النهار، وقرّب الكاميرا حتى تملأ الحشرة الصورة.</span>
   </div>
 </section>
 

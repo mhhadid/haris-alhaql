@@ -1,18 +1,22 @@
 /* حارس الحقل: منطق التطبيق.
  * النموذج: model_crop.onnx (مخرجان: logits و features)
+ * موديل الأمراض: models_disease/model.onnx (مخرج logits فقط) + classes.json، يتحمل أول مرة تختار «مرض».
+ *   نفس المعالجة (Resize 255 ثم CenterCrop 224 ثم Normalize) كما في train_disease.py،
+ *   والقرار softmax بين أمراض المحصول المختار فقط. أسماء الأمراض ونصائحها بـ diseases.json.
  * القواعد:  crop_aware_app.json (الطريقة، وأصناف كل محصول، وعتبة كل محصول) من crop_aware_eval.py
  * يطابق المعالجة في بايثون: Resize(255) ثم CenterCrop(224) ثم Normalize(ImageNet).
  */
 "use strict";
 
 const CONFIG = {
-  VERSION: "1.2.16",
+  VERSION: "1.2.17",
   // ← املئي هذين السطرين قبل الجلسات
   researcher: "م.م. مروة حسن حديد و م. إسراء رافع عبدالقادر",
   university: "كلية علوم الحاسوب والرياضيات/جامعة تكريت",
   study: "دراسة مجتمعية · محافظة صلاح الدين",
   BLUR_MIN: 12,         // أقل من هذا: نطلب إعادة التصوير (يمكن المتابعة)
   HIGH_CONF: 0.8,       // فوقها: «ثقة عالية»، وتحتها: «على الأغلب»
+  DISEASE_MIN_CONF: 0.6, // الأمراض: تحتها «ما متأكد، صوّر ورقة ثانية» (قيمة مؤقتة، موديل الأمراض ما بيه رفض للمجهول)
   IMG: 224, RESIZE: 255,
   MEAN: [0.485, 0.456, 0.406], STD: [0.229, 0.224, 0.225],
   THUMBS_KEEP: 150,
@@ -35,7 +39,11 @@ const $ = id => document.getElementById(id);
 const S = {
   app: null, pests: null, session: null, crop: localStorage.getItem("crop") || "",
   last: null, busy: false, cropReturn: "s-home",
+  kind: "pest",                       // pest | disease
+  D: null, dis: null, dclasses: null, // diseases.json، جلسة موديل الأمراض، أصنافه
 };
+const cropDiseases = c => (S.dclasses || []).map((k, i) => [k, i]).filter(([k]) => k.startsWith(c + "_"));
+const hasDiseases = c => !!(S.D && S.D.crops && S.D.crops.includes(c));
 
 /* ---------- واجهة ---------- */
 function show(id) {
@@ -45,6 +53,8 @@ function show(id) {
   document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.go === id));
   window.scrollTo(0, 0);
   if (id === "s-history") renderHistory();
+  if (id === "s-kind") renderKind();
+  if (id === "s-home") setHomeMode();
 }
 function toast(msg, ms = 2600) {
   const t = $("toast"); t.textContent = msg; t.style.display = "block";
@@ -79,11 +89,12 @@ async function load() {
   $("about").innerHTML = `<b>حول التطبيق</b><br>حارس الحقل ${CONFIG.VERSION}، جزء من بحث علمي للباحثتين: ${esc(CONFIG.researcher)} · ${esc(CONFIG.university)}.<br>`
     + `الصور ما تُرسل لأي جهة، والتحليل يصير داخل الهاتف. النتيجة إرشادية، ويجب مراجعة المرشد الزراعي قبل استخدام أي مبيد.`;
   try {
-    const [app, pests] = await Promise.all([
+    const [app, pests, D] = await Promise.all([
       fetch("crop_aware_app.json").then(r => r.json()),
       fetch("pests.json").then(r => r.json()),
+      fetch("diseases.json").then(r => r.json()).catch(() => null),   // إذا ما موجود: الآفات تبقى تشتغل
     ]);
-    S.app = app; S.pests = pests;
+    S.app = app; S.pests = pests; S.D = D;
     S.protos = app.prototypes ? app.prototypes.map(v => Float32Array.from(v)) : null;
     Voice.init({ clipsUrl: "voice_clips.json", highConf: CONFIG.HIGH_CONF, onSpeaking: on =>
       document.querySelectorAll(".spk").forEach(b => b.classList.toggle("speaking", on)) });
@@ -102,6 +113,44 @@ async function load() {
     console.error(e);
     $("loadmsg").textContent = "ما گدرنا نحمّل النموذج. تأكد من الإنترنت أول مرة، وافتح التطبيق مرة ثانية.";
   }
+}
+
+/* ---------- موديل الأمراض (يتحمل أول مرة فقط) ---------- */
+async function loadDisease() {
+  if (S.dis) return true;
+  if (!S.D) { toast("ملف الأمراض ما تحمّل. افتح التطبيق مرة ثانية وأنت متصل بالإنترنت."); return false; }
+  modal(`<h2>تحميل فحص الأمراض…</h2><p class="muted">أول مرة فقط، بعدين يشتغل بدون إنترنت.</p>
+    <div class="bar" aria-hidden="true"><i id="dbar"></i></div>`);
+  try {
+    const [classes, bytes] = await Promise.all([
+      fetch(S.D.classes_url).then(r => { if (!r.ok) throw new Error("classes " + r.status); return r.json(); }),
+      fetchWithProgress(S.D.model_url, p => { const b = $("dbar"); if (b) b.style.width = Math.round(p * 95) + "%"; }),
+    ]);
+    const ses = await ort.InferenceSession.create(bytes, { executionProviders: ["wasm"], graphOptimizationLevel: "all" });
+    const z = new ort.Tensor("float32", new Float32Array(3 * CONFIG.IMG * CONFIG.IMG), [1, 3, CONFIG.IMG, CONFIG.IMG]);
+    const o = await ses.run({ input: z });
+    if (o.logits.data.length !== classes.length) throw new Error("عدد الأصناف ما يطابق الموديل");
+    S.dclasses = classes; S.dis = ses;
+    closeModal();
+    return true;
+  } catch (e) {
+    console.error(e); closeModal();
+    toast("ما گدرنا نحمّل فحص الأمراض. تأكد من الإنترنت وجرّب مرة ثانية.", 4000);
+    return false;
+  }
+}
+function renderKind() {
+  const n = $("kind-dnote"); if (!n || !S.app) return;
+  n.textContent = hasDiseases(S.crop) ? "" : "مو متوفر بعد لهذا الزرع";
+  n.style.display = n.textContent ? "block" : "none";
+}
+function setHomeMode() {
+  if (S.kind === "disease" && !(S.dis && hasDiseases(S.crop))) S.kind = "pest";
+  const dis = S.kind === "disease", txt = dis ? S.D.home : null;
+  $("home-title").textContent = dis ? txt.title : "شنو الحشرة اللي على زرعك؟";
+  $("home-desc").textContent = dis ? txt.desc : "صوّر الورقة أو الحشرة عن قرب، ونخبرك باسم الآفة وطريقة التعامل معها.";
+  $("cam-label").textContent = dis ? txt.camera : "صوّر الآفة";
+  $("home-tip").textContent = dis ? txt.tip : "للحصول على أدق نتيجة: صوّر بضوء النهار، وقرّب الكاميرا حتى تملأ الحشرة الصورة.";
 }
 
 /* ---------- المحاصيل ---------- */
@@ -240,6 +289,21 @@ function decide(logits, feats, cropKey) {
   };
 }
 
+/* ---------- قرار الأمراض: softmax بين أمراض المحصول المختار فقط ---------- */
+function decideDisease(logits, cropKey) {
+  const pairs = cropDiseases(cropKey), lg = pairs.map(([, i]) => logits[i]);
+  const lse = logsumexp(lg), probs = lg.map(v => Math.exp(v - lse));
+  const order = probs.map((p, j) => [p, j]).sort((a, b) => b[0] - a[0]);
+  const top = order[0][1], key = pairs[top][0], conf = probs[top];
+  const ok = conf >= CONFIG.DISEASE_MIN_CONF, healthy = key.endsWith("_healthy");
+  return {
+    kind: "disease", guess: key, score: conf, threshold: CONFIG.DISEASE_MIN_CONF, confidence: conf,
+    status: !ok ? "unknown" : healthy ? "healthy" : "disease",
+    disease: ok ? key : "", pest: "",
+    top2: order[1] ? pairs[order[1][1]][0] : "", top2_conf: order[1] ? order[1][0] : 0,
+  };
+}
+
 /* ---------- الفحص ---------- */
 async function onFile(file, fromCamera) {
   if (!file || S.busy) return;
@@ -258,18 +322,20 @@ async function onFile(file, fromCamera) {
       if (!go) { show("s-home"); return; }
       S.forced = true;
     } else S.forced = false;
-    const out = await S.session.run({ input: new ort.Tensor("float32", tensor, [1, 3, CONFIG.IMG, CONFIG.IMG]) });
+    const dis = S.kind === "disease";
+    const input = { input: new ort.Tensor("float32", tensor, [1, 3, CONFIG.IMG, CONFIG.IMG]) };
+    const out = await (dis ? S.dis : S.session).run(input);
     const logits = Array.from(out.logits.data), feats = out.features ? out.features.data : null;
-    const d = decide(logits, feats, S.crop);
+    const d = dis ? decideDisease(logits, S.crop) : { kind: "pest", ...decide(logits, feats, S.crop) };
     const ms = Math.round(performance.now() - t0);
     await new Promise(r => setTimeout(r, Math.max(0, 900 - ms)));   // حتى يلاحظ المزارع خطوة الفحص
     const entry = {
       time: new Date().toISOString(), participant: localStorage.getItem("participant") || "",
       card: sessionOn ? card : "", crop: S.crop, guess: d.guess, status: d.status, pest: d.pest,
       confidence: d.confidence.toFixed(4), score: d.score.toFixed(4), threshold: d.threshold.toFixed(4),
-      method: S.app.method, forced: S.forced ? "true" : "false", sharpness: sharpness.toFixed(1), ms: String(ms),
+      method: dis ? "disease_msp" : S.app.method, forced: S.forced ? "true" : "false", sharpness: sharpness.toFixed(1), ms: String(ms),
       image_name: fromCamera ? "camera" : (file.name || ""), top2: d.top2, top2_conf: d.top2_conf.toFixed(4),
-      app_version: CONFIG.VERSION,
+      app_version: CONFIG.VERSION, kind: d.kind, disease: d.disease || "",
     };
     saveEntry(entry, thumb(bmp, 96));
     if (sessionOn) $("in-card").value = "";
@@ -289,8 +355,51 @@ function askBlurry() {
 }
 
 /* ---------- النتيجة ---------- */
+function renderDisease(d) {
+  const crop = S.app.crops[S.crop] ? S.app.crops[S.crop].ar : "";
+  if (d.status === "unknown") {
+    const g = S.D.diseases[d.guess];
+    const hint = localStorage.getItem("show_pct") === "1" && g
+      ? `<span class="pct">أقرب احتمال: ${esc(g.ar)} <bdi dir="ltr">${(d.confidence * 100).toFixed(1)}%</bdi> · للباحثة فقط</span>` : "";
+    $("res-body").innerHTML = `
+      <div class="card verdict mt"><div class="qmark" aria-hidden="true">?</div><div class="t"><small>غير متأكد</small><h1 style="font-size:24px">صوّر ورقة ثانية بوضوح</h1>${hint}</div></div>
+      <div class="card tip mt" style="color:var(--ink)"><svg viewBox="0 0 24 24" fill="none" stroke="#9A6A12" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+      <span>ما گدرت أتأكد من مرض ${esc(crop)} بهاي الصورة. صوّر ورقة وحدة مصابة من قريب، بضوء النهار، وخلّيها تملأ الصورة. <b>لا ترش أي شي</b>، وإذا البقع تزيد راجع المرشد الزراعي وخذ وياك الصورة.</span></div>`;
+    return;
+  }
+  const p = S.D.diseases[d.disease] || { ar: d.disease, sci: "", manage: [] };
+  const list = a => `<ul class="dots">${(a || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
+  if (d.status === "healthy") {
+    $("res-body").innerHTML = `
+      <div class="card verdict mt"><div class="t"><small>النتيجة</small><h1>${esc(p.ar)}</h1>${pctLine(d)}</div></div>
+      <div class="card mt">${list(p.manage)}</div>`;
+    return;
+  }
+  const high = d.confidence >= CONFIG.HIGH_CONF;
+  $("res-body").innerHTML = `
+    <div class="card verdict mt">
+      <div class="t"><small>المرض المكتشف</small><h1>${esc(p.ar)}</h1>${p.sci ? `<i>${esc(p.sci)}</i>` : ""}${pctLine(d)}</div>
+      <div class="level ${high ? "lv-high" : "lv-mid"}">${high ? "ثقة عالية" : "على الأغلب"}</div>
+    </div>
+    <div class="card mt">
+      <div class="head"><b>طريقة التعامل</b></div>
+      ${p.signs && p.signs.length ? `<p class="sm" style="margin:0 0 4px"><b>علامات الإصابة</b></p>${list(p.signs)}` : ""}
+      <div class="tabs" role="tablist" style="grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr"><button class="on" data-tab="nat" role="tab">طريقة التعامل</button>${p.prevent && p.prevent.length ? `<button data-tab="prev" role="tab">الوقاية</button>` : ""}<button data-tab="chem" role="tab">علاج كيميائي</button></div>
+      <div id="tab-nat">${list(p.manage)}</div>
+      <div id="tab-prev" hidden>${list(p.prevent)}</div>
+      <div id="tab-chem" hidden>${p.chem_note ? `<p class="muted sm" style="margin:0 0 4px">${esc(p.chem_note)}</p>` : ""}
+        ${p.chemical && p.chemical.length ? `<p class="muted sm" style="margin:0 0 4px">المادة الفعالة فقط.</p>${list(p.chemical)}
+        <div class="warnbox">الجرعة والاسم التجاري من المرشد الزراعي قبل أي رش، والتزم بفترة الأمان قبل الحصاد المكتوبة على العبوة.</div>` : ""}</div>
+      ${p.report ? `<div class="report">⚠ أبلغ مديرية الزراعة عن هذا المرض.</div>` : ""}
+    </div>`;
+  document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+    document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
+    $("tab-nat").hidden = b.dataset.tab !== "nat"; $("tab-prev").hidden = b.dataset.tab !== "prev"; $("tab-chem").hidden = b.dataset.tab !== "chem";
+  });
+}
 function renderResult(d) {
   $("res-img").src = d.img;
+  if (d.kind === "disease") return renderDisease(d);
   const P = S.pests.pests, reviewed = !!S.pests.reviewed;
   if (d.status === "unknown") {
     $("res-body").innerHTML = `
@@ -331,6 +440,12 @@ function renderResult(d) {
   });
 }
 function speakResult(d) {
+  if (d.kind === "disease") {
+    if (d.status === "unknown") return Voice.sequence(["dresult_unsure"]);
+    if (d.status === "healthy") return Voice.sequence(["dresult_healthy", "replay_hint"]);
+    const intro = d.confidence >= CONFIG.HIGH_CONF ? "dresult_intro_high" : "dresult_intro_mid";
+    return Voice.sequence([intro, "disease_" + d.disease, "dresult_closing"]);
+  }
   if (d.status === "unknown") return Voice.result({ status: "unknown" });
   if (d.status === "healthy") return Voice.result({ status: "healthy" });
   Voice.result({ status: "known", pest: d.pest, confidence: d.confidence });
@@ -352,7 +467,9 @@ function renderHistory() {
   if (!log.length) { $("hist").innerHTML = `<p class="empty">ما كو فحوصات بعد.</p>`; return; }
   const P = S.pests.pests;
   $("hist").innerHTML = log.slice(0, 200).map(e => {
-    const unk = e.status === "unknown", name = unk ? "غير معروفة" : (P[e.pest] ? P[e.pest].ar : e.pest);
+    const unk = e.status === "unknown", DD = (S.D && S.D.diseases) || {};
+    const name = e.kind === "disease" ? (unk ? "مرض غير مؤكد" : (DD[e.disease] ? DD[e.disease].ar : e.disease))
+      : unk ? "غير معروفة" : (P[e.pest] ? P[e.pest].ar : e.pest);
     const crop = S.app.crops[e.crop] ? S.app.crops[e.crop].ar : e.crop;
     const dt = new Date(e.time).toLocaleString("ar-IQ", { dateStyle: "short", timeStyle: "short" });
     return `<div class="card hitem">${th[e.id] ? `<img src="${th[e.id]}" alt="">` : `<img alt="">`}
@@ -361,7 +478,7 @@ function renderHistory() {
   }).join("");
 }
 const COLS = ["time", "participant", "card", "crop", "guess", "status", "pest", "confidence", "score", "threshold",
-  "method", "forced", "sharpness", "ms", "image_name", "top2", "top2_conf", "app_version"];
+  "method", "forced", "sharpness", "ms", "image_name", "top2", "top2_conf", "app_version", "kind", "disease"];
 async function exportLog() {
   const log = getLog();
   if (!log.length) return toast("السجل فارغ");
@@ -390,10 +507,22 @@ function bind() {
   };
   $("crop-back").onclick = () => show(S.cropReturn);
   $("kind-back").onclick = () => { Voice.stop(); openCrop(S.cropReturn); };
-  $("kindgrid").onclick = e => {
+  $("kindgrid").onclick = async e => {
     const b = e.target.closest(".cropbtn"); if (!b) return;
     Voice.stop();
-    if (b.dataset.kind === "disease") { toast("فحص أمراض الورق راح يضاف قريبًا. هسه التطبيق يعرف الحشرات بس."); return; }
+    if (b.dataset.kind === "disease") {
+      if (!hasDiseases(S.crop)) {
+        const ok = S.D ? S.D.crops.map(c => S.app.crops[c] ? S.app.crops[c].ar : c).join("، ") : "";
+        toast(`فحص الأمراض مو متوفر بعد لزرع ${S.app.crops[S.crop] ? S.app.crops[S.crop].ar : "هذا"}.${ok ? " هسه يشتغل على: " + ok + "." : ""}`, 4500);
+        return;
+      }
+      if (S.busy) return;
+      S.busy = true;
+      const ok = await loadDisease();
+      S.busy = false;
+      if (!ok) return;
+      S.kind = "disease";
+    } else S.kind = "pest";
     show("s-home");
   };
   $("btn-camera").onclick = () => $("in-camera").click();

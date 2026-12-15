@@ -78,6 +78,35 @@
         "advice_red_palm_weevil": "أبلغ مديرية الزراعة لأنها آفة حجر زراعي. مصائد فرمونية. إزالة النخيل شديد الإصابة وحرقه.",
         "advice_dubas": "خف السعف وتنظيف رأس النخلة. تقليل الكثافة في البستان. وبلّغ مديرية الزراعة عن هاي الآفة."
       }
+    },
+    "diseases": {
+      "clips": {
+        "dresult_intro_high": "هذا المرض اسمه",
+        "dresult_intro_mid": "على الأغلب هذا المرض",
+        "dresult_unsure": "ما متأكد من النتيجة. صوّر ورقة ثانية بوضوح، من قريب وبضوء النهار.",
+        "dresult_healthy": "الورقة تبين سليمة، ما بيها علامات مرض.",
+        "dresult_closing": "قبل لا تستخدم أي علاج، لازم تراجع المرشد الزراعي.",
+        "disease_citrus_black_spot": "التبقع الأسود في الحمضيات",
+        "disease_citrus_canker": "التقرح البكتيري في الحمضيات",
+        "disease_citrus_greening": "اخضرار الحمضيات ، التدهور الأصفر",
+        "disease_corn_common_rust": "الصدأ الشائع في الذرة",
+        "disease_corn_gray_leaf_spot": "التبقع الرمادي لأوراق الذرة",
+        "disease_corn_leaf_blight": "لفحة أوراق الذرة الشمالية",
+        "disease_palm_black_scorch": "اللفحة السوداء ، الاحتراق الأسود في النخيل",
+        "disease_palm_fusarium_wilt": "ذبول الفيوزاريوم في النخيل",
+        "disease_palm_leaf_spots": "تبقع أوراق النخيل",
+        "disease_palm_rachis_blight": "لفحة الجريد في النخيل",
+        "disease_potato_early_blight": "اللفحة المبكرة في البطاطا",
+        "disease_potato_late_blight": "اللفحة المتأخرة في البطاطا",
+        "disease_tomato_early_blight": "اللفحة المبكرة في الطماطة",
+        "disease_tomato_late_blight": "اللفحة المتأخرة في الطماطة",
+        "disease_tomato_leaf_mold": "عفن الأوراق في الطماطة",
+        "disease_tomato_yellow_leaf_curl": "تجعد واصفرار أوراق الطماطة ، فيروس",
+        "disease_wheat_brown_rust": "الصدأ البني ، صدأ الأوراق في الحنطة",
+        "disease_wheat_powdery_mildew": "البياض الدقيقي في الحنطة",
+        "disease_wheat_septoria": "تبقع أوراق السبتوريا في الحنطة",
+        "disease_wheat_yellow_rust": "الصدأ الأصفر ، المخطط في الحنطة"
+      }
     }
   }
 }
