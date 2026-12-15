@@ -326,7 +326,7 @@ nav svg{width:48px;height:28px}
     <svg viewBox="0 0 150 150" aria-hidden="true"><g stroke="#C4952F" stroke-width="5" fill="none" stroke-linecap="round"><path d="M14 44V14h30M106 14h30v30M136 106v30h-30M44 136H14v-30"/></g><g fill="none" stroke="#3F5A2A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M75 122C50 111 38 92 38 68c0-16 8-30 16-38 5 16 13 22 21 22s16-6 21-22c8 8 16 22 16 38 0 24-12 43-37 54z"/><path d="M75 122V70M75 94 60 84M75 82l15-10"/></g></svg>
   </div>
   <h1>حارس الحقل</h1>
-  <p class="tagline">كشف آفات المحاصيل بالصورة</p>
+  <p class="tagline">كشف آفات وأمراض المحاصيل بالصورة</p>
   <div class="feat">
     <div><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>صورة وحدة</div>
     <div><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.6a10 10 0 0 1 14 0M8.5 16.2a5 5 0 0 1 7 0"/><path d="M3 3l18 18"/></svg></span>بدون إنترنت</div>
@@ -349,10 +349,24 @@ nav svg{width:48px;height:28px}
   <div class="grid2" id="cropgrid"></div>
 </section>
 
+<!-- 2ب) آفة لو مرض -->
+<section class="screen nonav" id="s-kind">
+  <div class="top">
+    <button class="iconbtn" id="kind-back" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+    <h2>شنو تريد تفحص؟</h2>
+    <button class="iconbtn spk" data-say="choose_kind" aria-label="اسمع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg></button>
+  </div>
+  <p class="muted sm lead">اختار: حشرة على الزرع، لو مرض على الورق.</p>
+  <div class="grid2" id="kindgrid">
+    <button class="cropbtn" data-kind="pest"><svg viewBox="0 0 24 24" fill="none" stroke="#3F5A2A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="14" rx="4" ry="5.5"/><circle cx="12" cy="7" r="2.2"/><path d="M8 11l-4-2M16 11l4-2M8 15H4M16 15h4M8.5 18.5L5 21M15.5 18.5L19 21M11 5l-2-2M13 5l2-2"/></svg><span>آفة (حشرة)</span></button>
+    <button class="cropbtn" data-kind="disease"><svg viewBox="0 0 24 24" fill="none" stroke="#C4952F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19C5 10 11 4 20 4c0 9-6 15-15 15z"/><path d="M5 19l8-8"/><circle cx="14" cy="9" r="1"/><circle cx="10.5" cy="13" r="1"/><circle cx="15" cy="12.5" r=".8"/></svg><span>مرض (على الورق)<small class="muted sm" style="display:block">قريبًا</small></span></button>
+  </div>
+</section>
+
 <!-- 3) الرئيسية -->
 <section class="screen" id="s-home">
   <div class="row">
-    <div class="brand"><div class="logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3F5A2A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c-4.5-2-7-5.5-7-10 0-3 1.5-5.5 3-7 1 3 2.5 4 4 4s3-1 4-4c1.5 1.5 3 4 3 7 0 4.5-2.5 8-7 10z"/><path d="M12 21V11M12 15l-3-2M12 13l3-2"/></svg></div><div><b>حارس الحقل</b><small>كشف آفات المحاصيل بالصورة</small></div></div>
+    <div class="brand"><div class="logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3F5A2A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c-4.5-2-7-5.5-7-10 0-3 1.5-5.5 3-7 1 3 2.5 4 4 4s3-1 4-4c1.5 1.5 3 4 3 7 0 4.5-2.5 8-7 10z"/><path d="M12 21V11M12 15l-3-2M12 13l3-2"/></svg></div><div><b>حارس الحقل</b><small>كشف آفات وأمراض المحاصيل بالصورة</small></div></div>
     <span class="pill">✓ بدون إنترنت</span>
   </div>
   <div class="hero">

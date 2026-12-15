@@ -386,9 +386,16 @@ function bind() {
   $("cropgrid").onclick = e => {
     const b = e.target.closest(".cropbtn"); if (!b) return;
     S.crop = b.dataset.crop; localStorage.setItem("crop", S.crop);
-    renderCropRow(); show(S.cropReturn);
+    renderCropRow(); show("s-kind");
   };
   $("crop-back").onclick = () => show(S.cropReturn);
+  $("kind-back").onclick = () => { Voice.stop(); openCrop(S.cropReturn); };
+  $("kindgrid").onclick = e => {
+    const b = e.target.closest(".cropbtn"); if (!b) return;
+    Voice.stop();
+    if (b.dataset.kind === "disease") { toast("فحص أمراض الورق راح يضاف قريبًا. هسه التطبيق يعرف الحشرات بس."); return; }
+    show("s-home");
+  };
   $("btn-camera").onclick = () => $("in-camera").click();
   $("btn-gallery").onclick = () => $("in-gallery").click();
   $("in-camera").onchange = e => { onFile(e.target.files[0], true); e.target.value = ""; };
