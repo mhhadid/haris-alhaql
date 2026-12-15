@@ -6,9 +6,9 @@
 "use strict";
 
 const CONFIG = {
-  VERSION: "1.2.9",
+  VERSION: "1.2.15",
   // ← املئي هذين السطرين قبل الجلسات
-  researcher: "م.م. مروة حسن حديد",
+  researcher: "م.م. مروة حسن حديد و م. إسراء رافع عبدالقادر",
   university: "كلية علوم الحاسوب والرياضيات/جامعة تكريت",
   study: "دراسة مجتمعية · محافظة صلاح الدين",
   BLUR_MIN: 12,         // أقل من هذا: نطلب إعادة التصوير (يمكن المتابعة)
@@ -40,7 +40,7 @@ const S = {
 /* ---------- واجهة ---------- */
 function show(id) {
   document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id));
-  const nav = ["s-home", "s-history", "s-settings", "s-result"].includes(id);
+  const nav = ["s-crop", "s-kind", "s-home", "s-history", "s-settings", "s-result"].includes(id);
   $("nav").classList.toggle("on", nav);
   document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.go === id));
   window.scrollTo(0, 0);
@@ -76,7 +76,7 @@ async function fetchWithProgress(url, onp) {
 
 async function load() {
   $("credit").innerHTML = `${esc(CONFIG.researcher)} · ${esc(CONFIG.university)}<br>${esc(CONFIG.study)}`;
-  $("about").innerHTML = `<b>حول التطبيق</b><br>حارس الحقل ${CONFIG.VERSION}، جزء من بحث علمي: ${esc(CONFIG.researcher)} · ${esc(CONFIG.university)}.<br>`
+  $("about").innerHTML = `<b>حول التطبيق</b><br>حارس الحقل ${CONFIG.VERSION}، جزء من بحث علمي للباحثتين: ${esc(CONFIG.researcher)} · ${esc(CONFIG.university)}.<br>`
     + `الصور ما تُرسل لأي جهة، والتحليل يصير داخل الهاتف. النتيجة إرشادية، ويجب مراجعة المرشد الزراعي قبل استخدام أي مبيد.`;
   try {
     const [app, pests] = await Promise.all([
@@ -404,7 +404,14 @@ function bind() {
   $("btn-again").onclick = () => { Voice.stop(); show("s-home"); };
   $("res-spk").onclick = () => { if (Voice.speaking) return Voice.stop(); S.last && speakResult(S.last); };
   document.querySelectorAll(".spk[data-say]").forEach(b => (b.onclick = () => Voice.speaking ? Voice.stop() : Voice.say(b.dataset.say)));
-  document.querySelectorAll("#nav button").forEach(b => (b.onclick = () => { Voice.stop(); b.dataset.go === "s-home" ? openCrop("s-home") : show(b.dataset.go); }));
+  document.querySelectorAll("#nav button").forEach(b => (b.onclick = () => {
+    Voice.stop();
+    const g = b.dataset.go;
+    if (g === "s-crop") return openCrop("s-home");
+    if ((g === "s-kind" || g === "s-home") && !S.crop) return openCrop("s-home");   // لازم محصول أول
+    if (g === "s-kind") renderCropRow();
+    show(g);
+  }));
   $("sw-voice").checked = Voice.enabled !== false && localStorage.getItem("voice_on") !== "0";
   $("sw-voice").onchange = e => Voice.setEnabled(e.target.checked);
   $("in-part").value = localStorage.getItem("participant") || "";

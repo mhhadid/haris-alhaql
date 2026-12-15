@@ -205,7 +205,7 @@ nav{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 10px);left:12px;rig
   background:rgba(255,254,250,.9);-webkit-backdrop-filter:saturate(1.3) blur(16px);backdrop-filter:saturate(1.3) blur(16px);
   border:1px solid var(--line);border-radius:24px;box-shadow:0 14px 34px -18px rgba(60,70,40,.4)}
 nav.on{display:flex}
-nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:500;color:#7A7867;min-width:78px;min-height:54px;justify-content:center}
+nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:500;color:#7A7867;flex:1;min-width:0;min-height:54px;justify-content:center;white-space:nowrap}
 nav svg{width:52px;height:30px;padding:4px 15px;border-radius:999px;stroke-width:1.7;transition:background .25s var(--ease)}
 nav button.on{color:var(--gd);font-weight:600}
 nav button.on svg{background:var(--soft)}
@@ -339,7 +339,7 @@ nav svg{width:48px;height:28px}
 </section>
 
 <!-- 2) اختيار المحصول -->
-<section class="screen nonav" id="s-crop">
+<section class="screen" id="s-crop">
   <div class="top">
     <button class="iconbtn" id="crop-back" aria-label="رجوع" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
     <h2>شنو زرعك؟</h2>
@@ -350,7 +350,7 @@ nav svg{width:48px;height:28px}
 </section>
 
 <!-- 2ب) آفة لو مرض -->
-<section class="screen nonav" id="s-kind">
+<section class="screen" id="s-kind">
   <div class="top">
     <button class="iconbtn" id="kind-back" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
     <h2>شنو تريد تفحص؟</h2>
@@ -440,7 +440,9 @@ nav svg{width:48px;height:28px}
 </section>
 
 <nav id="nav">
-  <button data-go="s-home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9H3z"/></svg>الرئيسية</button>
+  <button data-go="s-crop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V10"/><path d="M12 14c-3 0-6-2-6-6 3 0 6 2 6 6z"/><path d="M12 11c0-4 3-6 6-6 0 4-3 6-6 6z"/></svg>المحصول</button>
+  <button data-go="s-kind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="14" rx="4" ry="5.5"/><circle cx="12" cy="7" r="2.2"/><path d="M8 11l-3-2M16 11l3-2M8 16H5M16 16h3"/></svg>آفة/مرض</button>
+  <button data-go="s-home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>التصوير</button>
   <button data-go="s-history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>السجل</button>
   <button data-go="s-settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg>الإعدادات</button>
 </nav>
