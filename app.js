@@ -9,11 +9,12 @@
 "use strict";
 
 const CONFIG = {
-  VERSION: "1.2.17",
+  VERSION: "1.2.18",
   // ← املئي هذين السطرين قبل الجلسات
   researcher: "م.م. مروة حسن حديد و م. إسراء رافع عبدالقادر",
   university: "كلية علوم الحاسوب والرياضيات/جامعة تكريت",
   study: "دراسة مجتمعية · محافظة صلاح الدين",
+  researcherPanel: false,
   BLUR_MIN: 12,         // أقل من هذا: نطلب إعادة التصوير (يمكن المتابعة)
   HIGH_CONF: 0.8,       // فوقها: «ثقة عالية»، وتحتها: «على الأغلب»
   DISEASE_MIN_CONF: 0.6, // الأمراض: تحتها «ما متأكد، صوّر ورقة ثانية» (قيمة مؤقتة، موديل الأمراض ما بيه رفض للمجهول)
@@ -85,8 +86,8 @@ async function fetchWithProgress(url, onp) {
 }
 
 async function load() {
-  $("credit").innerHTML = `${esc(CONFIG.researcher)} · ${esc(CONFIG.university)}<br>${esc(CONFIG.study)}`;
-  $("about").innerHTML = `<b>حول التطبيق</b><br>حارس الحقل ${CONFIG.VERSION}، جزء من بحث علمي للباحثتين: ${esc(CONFIG.researcher)} · ${esc(CONFIG.university)}.<br>`
+  $("credit").innerHTML = `الباحثتان: ${esc(CONFIG.researcher)} · ${esc(CONFIG.university)}<br>${esc(CONFIG.study)}`;
+  $("about").innerHTML = `<b>حول التطبيق</b><br>حارس الحقل ${CONFIG.VERSION}، جزء من دراسة مجتمعية للباحثتين: ${esc(CONFIG.researcher)} · ${esc(CONFIG.university)}.<br>`
     + `الصور ما تُرسل لأي جهة، والتحليل يصير داخل الهاتف. النتيجة إرشادية، ويجب مراجعة المرشد الزراعي قبل استخدام أي مبيد.`;
   try {
     const [app, pests, D] = await Promise.all([
@@ -545,6 +546,9 @@ function bind() {
   $("sw-voice").onchange = e => Voice.setEnabled(e.target.checked);
   $("in-part").value = localStorage.getItem("participant") || "";
   $("in-part").oninput = e => { localStorage.setItem("participant", e.target.value.trim()); syncSession(); };
+  // قسم «للباحثة» مخفي للمزارعين؛ لإرجاعه غيّري researcherPanel إلى true
+  if (!CONFIG.researcherPanel) { localStorage.setItem("session_on", "0"); localStorage.setItem("show_pct", "0"); }
+  $("researcher-box").hidden = !CONFIG.researcherPanel;
   $("sw-session").checked = localStorage.getItem("session_on") === "1";
   $("sw-session").onchange = e => { localStorage.setItem("session_on", e.target.checked ? "1" : "0"); syncSession(); };
   $("sw-pct").checked = localStorage.getItem("show_pct") === "1";
