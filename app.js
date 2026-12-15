@@ -6,7 +6,7 @@
 "use strict";
 
 const CONFIG = {
-  VERSION: "1.2.15",
+  VERSION: "1.2.16",
   // ← املئي هذين السطرين قبل الجلسات
   researcher: "م.م. مروة حسن حديد و م. إسراء رافع عبدالقادر",
   university: "كلية علوم الحاسوب والرياضيات/جامعة تكريت",
@@ -302,7 +302,7 @@ function renderResult(d) {
   const p = P[d.pest] || { ar: d.pest, sci: "", natural: [], chemical: [] };
   const high = d.confidence >= CONFIG.HIGH_CONF;
   const level = d.status === "healthy" ? "" : `<div class="level ${high ? "lv-high" : "lv-mid"}">${high ? "ثقة عالية" : "على الأغلب"}</div>`;
-  const draft = reviewed ? "" : `<span class="draft">مسودة · بانتظار مراجعة المهندس</span>`;
+  const draft = "";
   const report = p.report ? `<div class="report">⚠ أبلغ مديرية الزراعة عن هاي الآفة.</div>` : "";
   $("res-body").innerHTML = `
     <div class="card verdict mt">
